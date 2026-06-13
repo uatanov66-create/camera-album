@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Наша Свадьба — Поделитесь фото!</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #fdfaf6; /* Нежный кремовый фон */
+            color: #4a433f;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 90vh;
+            text-align: center;
+        }
+        .container {
+            max-width: 400px;
+            width: 100%;
+            background: #ffffff;
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(163, 145, 131, 0.15);
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #8c7867;
+        }
+        p {
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            color: #7a706a;
+        }
+        /* Стилизация скрытого инпута под красивую кнопку */
+        .upload-btn {
+            display: inline-block;
+            background: #a39183; /* Элегантный пастельный цвет */
+            color: white;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(163, 145, 131, 0.3);
+        }
+        .upload-btn:active {
+            transform: scale(0.97);
+            background: #8c7867;
+        }
+        input[type="file"] {
+            display: none; /* Прячем стандартную некрасивую кнопку */
+        }
+        .status {
+            margin-top: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .loading { color: #d1a153; }
+        .success { color: #5c8a67; font-size: 18px; }
+        .error { color: #b85c5c; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>С днем нашей свадьбы! 🤍</h1>
+        <p>Помогите нам сохранить этот день в памяти. Нажмите на кнопку ниже, сделайте снимок или выберите фото из галереи!</p>
+        
+        <label class="upload-btn">
+            📸 Сделать / Добавить фото
+            <input type="file" id="photoInput" accept="image/*">
+        </label>
+
+        <div id="statusMessage" class="status"></div>
+    </div>
+
+    <script>
+        // ВСТАВЬ СЮДА ССЫЛКУ, КОТОРУЮ СКОПИРОВАЛ(А) В GOOGLE APPS SCRIPT:
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw615F0ZAEDVmmmLnnrDrWbJBVX4VK53vPzCaynVUpDQnU-dHE4C3oShz4Ja-yuTsY/exec";
+
+        document.getElementById('photoInput').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.className = "status loading";
+            statusMessage.innerText = "⏳ Фотография отправляется в альбом...";
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Data = e.target.result;
+                
+                // Отправляем данные на наш Google Script
+                fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Важно для обхода ограничений CORS в Google
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        base64: base64Data,
+                        mimeType: file.type
+                    })
+                })
+                .then(() => {
+                    statusMessage.className = "status success";
+                    statusMessage.innerHTML = "✨ Успешно отправлено!<br>Спасибо, что вы с нами! 🥰";
+                    document.getElementById('photoInput').value = ""; // Сбрасываем кнопку
+                })
+                .catch(error => {
+                    statusMessage.className = "status error";
+                    statusMessage.innerText = "❌ Ошибка при отправке. Попробуйте еще раз.";
+                    console.error(error);
+                });
+            };
+            
+            reader.readAsDataURL(file);
+        });
+    </script>
+
+</body>
+</html>
